@@ -1,13 +1,16 @@
 import { useState } from 'react';
+import { AuthProvider, useAuth } from './contexts/AuthContext';
 import Header from './components/Header';
 import CategoryFilter from './components/CategoryFilter';
 import ProductCard from './components/ProductCard';
 import ProductModal from './components/ProductModal';
 import Cart from './components/Cart';
+import Login from './components/Login';
+import Signup from './components/Signup';
 import { products } from './data/products';
 import { Product, CartItem, Category } from './types';
 
-function App() {
+function Shop() {
   const [selectedCategory, setSelectedCategory] = useState<Category>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [cartItems, setCartItems] = useState<CartItem[]>([]);
@@ -161,4 +164,35 @@ function App() {
   );
 }
 
-export default App;
+function App() {
+  const { user, loading } = useAuth();
+  const [isLoginMode, setIsLoginMode] = useState(true);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100 flex items-center justify-center">
+        <div className="text-xl text-gray-600">Loading...</div>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return isLoginMode ? (
+      <Login onToggleMode={() => setIsLoginMode(false)} />
+    ) : (
+      <Signup onToggleMode={() => setIsLoginMode(true)} />
+    );
+  }
+
+  return <Shop />;
+}
+
+function AppWrapper() {
+  return (
+    <AuthProvider>
+      <App />
+    </AuthProvider>
+  );
+}
+
+export default AppWrapper;

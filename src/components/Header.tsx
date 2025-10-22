@@ -1,5 +1,6 @@
-import { ShoppingCart, PawPrint, Search } from 'lucide-react';
+import { ShoppingCart, PawPrint, Search, LogOut } from 'lucide-react';
 import { CartItem } from '../types';
+import { useAuth } from '../contexts/AuthContext';
 
 interface HeaderProps {
   cartItems: CartItem[];
@@ -10,6 +11,7 @@ interface HeaderProps {
 
 export default function Header({ cartItems, onCartClick, searchQuery, onSearchChange }: HeaderProps) {
   const totalItems = cartItems.reduce((sum, item) => sum + item.quantity, 0);
+  const { signOut, user } = useAuth();
 
   return (
     <header className="bg-gradient-to-r from-orange-500 via-amber-500 to-yellow-500 text-white shadow-lg sticky top-0 z-50">
@@ -38,18 +40,32 @@ export default function Header({ cartItems, onCartClick, searchQuery, onSearchCh
             </div>
           </div>
 
-          <button
-            onClick={onCartClick}
-            className="relative bg-white text-orange-500 px-6 py-3 rounded-full font-semibold hover:bg-orange-50 transition-all duration-300 transform hover:scale-105 shadow-lg flex items-center space-x-2"
-          >
-            <ShoppingCart className="w-5 h-5" />
-            <span>Cart</span>
-            {totalItems > 0 && (
-              <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center animate-pulse">
-                {totalItems}
-              </span>
+          <div className="flex items-center space-x-4">
+            {user && (
+              <div className="text-white text-sm hidden md:block">
+                {user.email}
+              </div>
             )}
-          </button>
+            <button
+              onClick={onCartClick}
+              className="relative bg-white text-orange-500 px-6 py-3 rounded-full font-semibold hover:bg-orange-50 transition-all duration-300 transform hover:scale-105 shadow-lg flex items-center space-x-2"
+            >
+              <ShoppingCart className="w-5 h-5" />
+              <span>Cart</span>
+              {totalItems > 0 && (
+                <span className="absolute -top-2 -right-2 bg-red-500 text-white text-xs font-bold rounded-full w-6 h-6 flex items-center justify-center animate-pulse">
+                  {totalItems}
+                </span>
+              )}
+            </button>
+            <button
+              onClick={signOut}
+              className="bg-white text-orange-500 p-3 rounded-full font-semibold hover:bg-orange-50 transition-all duration-300 transform hover:scale-105 shadow-lg"
+              title="Sign out"
+            >
+              <LogOut className="w-5 h-5" />
+            </button>
+          </div>
         </div>
       </div>
     </header>
